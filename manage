@@ -13,35 +13,52 @@ local select_bin = function()
 end
 
 local exec_and_exit = function(cmd)
-	local status, _ = os.execute(cmd)
+	print("Command: " .. cmd)
+
+	local bin = select_bin()
+	print("Binary: " .. bin)
+
+	local container = "nixery.dev/shell/curl/findutils/fzf/gcc/git/gnutar/gzip/neovim/tree-sitter"
+	local pwd = io.popen("pwd"):read("*l")
+
+	local args = {
+		bin,
+		"run",
+		"--rm",
+		"-v",
+		pwd .. ":/yaml.nvim",
+		"--workdir",
+		"/yaml.nvim",
+		"-it",
+		container,
+		cmd,
+	}
+	local arg = table.concat(args, " ")
+	print("$ " .. arg)
+
+	local status, _ = os.execute(arg)
 	os.exit(status)
-end
-
-local build_with = function(bin)
-	exec_and_exit(bin .. " build -t yaml.nvim .")
-end
-
-local test_with = function(bin)
-	for line in io.lines(".github/workflows/tests.yml") do
-		if string.find(line, "PlenaryBustedDirectory") then
-			local cleaned = string.gsub(line, "-? run: ", "")
-			exec_and_exit(bin .. " run -it yaml.nvim " .. cleaned)
-		end
-	end
-end
-
-local nvim_with = function(bin)
-	exec_and_exit(bin .. " run -it yaml.nvim")
 end
 
 local main = function()
 	local opts = {}
-	local bin = select_bin()
-	local cmds = { build = build_with, test = test_with, nvim = nvim_with }
-	for cmd, func in pairs(cmds) do
-		table.insert(opts, cmd)
-		if cmd == arg[1] then
-			func(bin)
+	local cmds = {
+		nvim = function()
+			return "nvim -u tests/init.lua tests/sample.yaml"
+		end,
+		test = function()
+			for line in io.lines(".tangled/workflows/tests.yaml") do
+				if string.find(line, "PlenaryBustedDirectory") then
+					return string.gsub(line, "^%s*(.-)%s*$", "%1")
+				end
+			end
+		end,
+	}
+	for name, cmd in pairs(cmds) do
+		table.insert(opts, name)
+		if name == arg[1] then
+			local arg = cmd()
+			exec_and_exit(arg)
 		end
 	end
 

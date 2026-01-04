@@ -1,3 +1,10 @@
+-- In Nixery (container test and CI) fzf-lua fails to load with LuaJIT 5.1 (the
+-- version in the Nix package), but it is something we can ignore for simple
+-- tests.
+if vim.fn.isdirectory("/nix/store") == 1 then
+	_VERSION = "Lua 5.2"
+end
+
 local install_from_github = function(uri)
 	local repo = string.gsub(uri, "^[^/]+/", "")
 	local name = string.gsub(repo, "%p?nvim%p?", "")
@@ -30,5 +37,5 @@ vim.opt.rtp:append(".")
 vim.cmd("runtime plugin/yaml.vim")
 vim.cmd("set noswapfile")
 
-require("nvim-treesitter.configs").setup({ ensure_installed = { "yaml" }, sync_install = true })
+require("nvim-treesitter").install({ "yaml" }):wait()
 require("plenary.busted")

@@ -81,7 +81,7 @@ describe("Neovim commands:", function()
 		assert.stub(telescope).was_called_with()
 	end)
 
-	it("YAMLFzFLua calls Lua function", function()
+	it("YAMLFzfLua calls Lua function", function()
 		local fzf_lua = stub(require("yaml_nvim"), "fzf_lua")
 		vim.cmd("YAMLFzfLua")
 		assert.stub(fzf_lua).was_called_with()

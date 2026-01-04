@@ -1,4 +1,4 @@
-# yaml.nvim [![Tests status](https://github.com/cuducos/yaml.nvim/actions/workflows/tests.yml/badge.svg)](https://github.com/cuducos/yaml.nvim/actions/workflows/tests.yml)
+# yaml.nvim
 
 Simple tools to help developers working YAML in [Neovim](https://neovim.io).
 
@@ -30,8 +30,8 @@ Assuming `yaml = require("yaml_nvim")` for the Lua API:
 
 <summary>What about older versions of Neovim?</summary>
 
-* For **Neovim 0.7 or 0.8**, pin to [`7925bd2`](https://github.com/cuducos/yaml.nvim/commit/7925bd2bf03c718996ccad7e1a49eafe40cd3246)
-* For **Neovim 0.5 or 0.6**, pin to [`155c23d`](https://github.com/cuducos/yaml.nvim/commit/155c23de8f99fdb424f8aa713bcb993cc2538c6c)
+* For **Neovim 0.7 or 0.8**, pin to `7925bd2`
+* For **Neovim 0.5 or 0.6**, pin to `155c23d`
 
  </details>
 
@@ -41,7 +41,7 @@ Assuming `yaml = require("yaml_nvim")` for the Lua API:
 
 ```lua
 {
-  "cuducos/yaml.nvim",
+  "https://tangled.org/cuducos.me/yaml.nvim",
   ft = { "yaml" }, -- optional
   dependencies = {
     "folke/snacks.nvim", -- optional
@@ -55,7 +55,7 @@ Assuming `yaml = require("yaml_nvim")` for the Lua API:
 
 ```lua
 use {
-  "cuducos/yaml.nvim",
+  "https://tangled.org/cuducos.me/yaml.nvim",
   ft = { "yaml" }, -- optional
   requires = {
     "folke/snacks.nvim", -- optional
@@ -71,7 +71,7 @@ use {
 Plug 'folke/snacks.nvim' " optional
 Plug 'nvim-telescope/telescope.nvim' " optional
 Plug 'ibhagwan/fzf-lua' " optional
-Plug 'cuducos/yaml.nvim'
+Plug 'https://tangled.org/cuducos.me/yaml.nvim'
 ```
 
 ### No YAML parser?
@@ -130,8 +130,6 @@ You can also call `get_yaml_key()` instead of `get_yaml_key_and_value()` to show
 
 <summary>For non-named buffers</summary>
 
-See [#33](https://github.com/cuducos/yaml.nvim/pull/33), for example:
-
 ```lua
 vim.api.nvim_create_autocmd({ "BufEnter", "FileType" }, {
   group = vim.api.nvim_create_augroup("bufent_winbar", { clear = true }),
@@ -173,6 +171,5 @@ There is a mini toolchain to help you test the plugin in isolation using a conta
 
 | Command | Description |
 |---|---|
-| `./manage build` | Builds the container |
 | `./manage test` | Runs the tests inside the container |
 | `./manage nvim` | Opens the container's Neovim with a sample YAML file |
