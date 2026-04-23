@@ -37,6 +37,19 @@ Assuming `yaml = require("yaml_nvim")` for the Lua API:
 
 ## Install
 
+### With built-in `vim.pack` (requires Neovim 0.12+):
+
+```lua
+vim.pack.add({
+  "https://tangled.org/cuducos.me/yaml.nvim",
+
+  -- optional
+  "folke/snacks.nvim",
+  "nvim-telescope/telescope.nvim",
+  "ibhagwan/fzf-lua",
+})
+```
+
 ### With [`lazy.nvim`](https://github.com/folke/lazy.nvim)
 
 ```lua
