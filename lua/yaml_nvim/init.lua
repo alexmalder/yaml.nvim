@@ -5,6 +5,23 @@ local document = require("yaml_nvim.document")
 local pair = require("yaml_nvim.pair")
 
 local M = {}
+local parser_exists = false
+
+local has_parser = function()
+	if parser_exists then
+		return true
+	end
+
+	local bufnr = vim.api.nvim_get_current_buf()
+	local ok, parser = pcall(vim.treesitter.get_parser, bufnr, vim.bo[bufnr].filetype)
+	if not ok or not parser then
+		vim.notify("yaml.nvim: tree-sitter-yaml parser not found", vim.log.levels.ERROR)
+		return false
+	end
+
+	parser_exists = true
+	return true
+end
 
 local is_yaml = function()
 	local curr = vim.bo.filetype
@@ -41,9 +58,14 @@ local get_current_yaml_node = function()
 	end
 
 	local restore_to = set_yaml_as_filetype()
+	if not has_parser() then
+		restore_filetype(restore_to)
+		return
+	end
 
 	local node = document.get_key_relevant_to_cursor()
 	if node == nil then
+		restore_filetype(restore_to)
 		return
 	end
 	local parsed = pair.parse(node)
@@ -145,6 +167,10 @@ M.highlight = function(key)
 	end
 
 	local restore_to = set_yaml_as_filetype()
+	if not has_parser() then
+		restore_filetype(restore_to)
+		return
+	end
 
 	local target = nil
 	for _, node in pairs(document.all_keys()) do
@@ -158,6 +184,7 @@ M.highlight = function(key)
 	end
 	if target == nil then
 		vim.notify(key .. " not found")
+		restore_filetype(restore_to)
 		return
 	end
 
@@ -182,12 +209,16 @@ end
 
 M.quickfix = function()
 	if not is_yaml() then
-		return
+		return false
 	end
 
 	local restore_to = set_yaml_as_filetype()
-	local lines = {}
+	if not has_parser() then
+		restore_filetype(restore_to)
+		return false
+	end
 
+	local lines = {}
 	for _, key in pairs(document.all_keys()) do
 		if not document.is_value_a_block(key) then
 			local parsed = pair.parse(key)
@@ -197,6 +228,7 @@ M.quickfix = function()
 
 	restore_filetype(restore_to)
 	vim.fn.setqflist(lines)
+	return true
 end
 
 M.snacks = function()
@@ -204,8 +236,9 @@ M.snacks = function()
 		return
 	end
 
-	M.quickfix()
-	snacks.picker.qflist()
+	if M.quickfix() then
+		snacks.picker.qflist()
+	end
 end
 
 M.telescope = function()
@@ -213,8 +246,9 @@ M.telescope = function()
 		return
 	end
 
-	M.quickfix()
-	telescope.quickfix()
+	if M.quickfix() then
+		telescope.quickfix()
+	end
 end
 
 M.fzf_lua = function()
@@ -222,8 +256,9 @@ M.fzf_lua = function()
 		return
 	end
 
-	M.quickfix()
-	fzf_lua.quickfix()
+	if M.quickfix() then
+		fzf_lua.quickfix()
+	end
 end
 
 -- Commands

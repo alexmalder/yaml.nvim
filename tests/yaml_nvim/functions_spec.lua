@@ -169,3 +169,28 @@ describe("Lua functions with non-YAML files:", function()
 		assert.spy(setqflist).was_not.called()
 	end)
 end)
+
+describe("Lua functions with missing Treesitter parser:", function()
+	before_each(function()
+		vim.cmd("set ft=yaml")
+		-- Force reload to reset internal state
+		package.loaded["yaml_nvim"] = nil
+		package.loaded["yaml_nvim.document"] = nil
+		package.loaded["yaml_nvim.pair"] = nil
+	end)
+
+	after_each(function()
+		vim.cmd(":bw!")
+	end)
+
+	it("notifies the user when the parser is missing", function()
+		local get_parser = stub(vim.treesitter, "get_parser", function()
+			error("no parser")
+		end)
+		local notify = stub(vim, "notify")
+		local yaml = require("yaml_nvim")
+
+		yaml.view()
+		assert.spy(notify).was.called_with("yaml.nvim: tree-sitter-yaml parser not found", vim.log.levels.ERROR)
+	end)
+end)

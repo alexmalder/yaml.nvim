@@ -38,4 +38,12 @@ vim.cmd("runtime plugin/yaml.vim")
 vim.cmd("set noswapfile")
 
 require("nvim-treesitter").install({ "yaml" }):wait()
+
+-- The Nix Neovim package does not search the user data directory for
+-- tree-sitter parsers. Ensure the standard path is searched so that parsers
+-- installed by nvim-treesitter can be found.
+if vim.fn.isdirectory("/nix/store") == 1 then
+	vim.opt.rtp:prepend(vim.fn.stdpath("data") .. "/site")
+end
+
 require("plenary.busted")

@@ -31,8 +31,13 @@ end
 
 M.all_keys = function()
 	local bufnr = vim.api.nvim_get_current_buf()
-	local ft = vim.api.nvim_buf_get_option(bufnr, "ft")
-	local tree = vim.treesitter.get_parser(bufnr, ft):parse()[1]
+	local ft = vim.bo[bufnr].filetype
+	local ok, parser = pcall(vim.treesitter.get_parser, bufnr, ft)
+	if not ok or not parser then
+		return {}
+	end
+
+	local tree = parser:parse()[1]
 	local root = tree:root()
 	return get_keys(root)
 end
