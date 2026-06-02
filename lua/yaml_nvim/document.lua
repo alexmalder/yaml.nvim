@@ -42,22 +42,18 @@ M.all_keys = function()
 end
 
 M.get_key_relevant_to_cursor = function()
-	local cursor_line = vim.api.nvim_win_get_cursor(0)[1]
-	local previous_node = nil
-
-	for _, node in pairs(M.all_keys()) do
-		local node_line, _ = node:start()
-		node_line = node_line + 1
-
-		if cursor_line == node_line then
-			return node
+	local bufnr = vim.api.nvim_get_current_buf()
+	local ok, parser = pcall(vim.treesitter.get_parser, bufnr, "yaml")
+	if not ok then
+		return nil
+	end
+	parser:parse()
+	local node = vim.treesitter.get_node()
+	while node ~= nil do
+		if node:type() == "block_mapping_pair" then
+			return node:field("key")[1]
 		end
-
-		if cursor_line < node_line then
-			return previous_node
-		end
-
-		previous_node = node
+		node = node:parent()
 	end
 end
 
