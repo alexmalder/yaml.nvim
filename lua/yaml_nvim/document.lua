@@ -31,8 +31,7 @@ end
 
 M.all_keys = function()
 	local bufnr = vim.api.nvim_get_current_buf()
-	local ft = vim.bo[bufnr].filetype
-	local ok, parser = pcall(vim.treesitter.get_parser, bufnr, ft)
+	local ok, parser = pcall(vim.treesitter.get_parser, bufnr, "yaml")
 	if not ok or not parser then
 		return {}
 	end

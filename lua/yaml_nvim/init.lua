@@ -13,7 +13,7 @@ local has_parser = function()
 	end
 
 	local bufnr = vim.api.nvim_get_current_buf()
-	local ok, parser = pcall(vim.treesitter.get_parser, bufnr, vim.bo[bufnr].filetype)
+	local ok, parser = pcall(vim.treesitter.get_parser, bufnr, "yaml")
 	if not ok or not parser then
 		vim.notify("yaml.nvim: tree-sitter-yaml parser not found", vim.log.levels.ERROR)
 		return false
@@ -34,45 +34,21 @@ local is_yaml = function()
 	return false
 end
 
-local set_yaml_as_filetype = function()
-	local expected = "yaml"
-	local restore_to = nil
-
-	if vim.bo.filetype ~= expected then
-		restore_to = vim.bo.filetype
-		vim.bo.filetype = expected
-	end
-
-	return restore_to
-end
-
-local restore_filetype = function(restore_to)
-	if restore_to ~= nil then
-		vim.bo.filetype = restore_to
-	end
-end
-
 local get_current_yaml_node = function()
 	if not is_yaml() then
 		return
 	end
 
-	local restore_to = set_yaml_as_filetype()
 	if not has_parser() then
-		restore_filetype(restore_to)
 		return
 	end
 
 	local node = document.get_key_relevant_to_cursor()
 	if node == nil then
-		restore_filetype(restore_to)
 		return
 	end
-	local parsed = pair.parse(node)
 
-	restore_filetype(restore_to)
-
-	return parsed
+	return pair.parse(node)
 end
 
 local yank = function(node, key, value, register)
@@ -166,9 +142,7 @@ M.highlight = function(key)
 		return
 	end
 
-	local restore_to = set_yaml_as_filetype()
 	if not has_parser() then
-		restore_filetype(restore_to)
 		return
 	end
 
@@ -184,7 +158,6 @@ M.highlight = function(key)
 	end
 	if target == nil then
 		vim.notify(key .. " not found")
-		restore_filetype(restore_to)
 		return
 	end
 
@@ -195,7 +168,6 @@ M.highlight = function(key)
 
 	M.remove_highlight()
 	M.current_highlight = vim.fn.matchadd("Visual", pattern)
-	restore_filetype(restore_to)
 end
 
 M.remove_highlight = function()
@@ -212,9 +184,7 @@ M.quickfix = function()
 		return false
 	end
 
-	local restore_to = set_yaml_as_filetype()
 	if not has_parser() then
-		restore_filetype(restore_to)
 		return false
 	end
 
@@ -226,7 +196,6 @@ M.quickfix = function()
 		end
 	end
 
-	restore_filetype(restore_to)
 	vim.fn.setqflist(lines)
 	return true
 end
