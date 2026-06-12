@@ -52,6 +52,26 @@ This plugins offers the following commands:
     `root.parent.child.key = value`). It uses Vim's native |:cex| function, so
     the cursor is positioned in the first selection of the |:quickfix|.
 
+:YAMLSort                                                           *:YAMLSort*
+
+    Sorts YAML keys alphabetically within the mapping under the cursor,
+    recursing into nested mappings (depth-first). Parent mappings are left
+    untouched.
+
+    If the cursor is on a leaf value, the containing mapping is sorted. If the
+    cursor is outside any mapping (e.g. at the top of the file), the entire
+    document is sorted.
+
+    Comments move together with the key they precede; blank lines stay with
+    the key above them. Sequence (list) items keep their original order —
+    only mappings inside sequence items are sorted. Block scalars (multiline
+    strings with `|` or `>`) move intact. Duplicate keys are sorted stably
+    (relative order preserved).
+
+    Limitations: flow mappings (`{...}`) are left untouched; sorting can move
+    an alias (`*name`) above its anchor (`&name`), which the plugin does not
+    yet detect or prevent.
+
 :YAMLSnacks                                                       *YAMLSnacks*
 
     Creates a |:quickfix| list as in |:YAMLQuickfix|, and loads it with

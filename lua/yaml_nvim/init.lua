@@ -3,6 +3,7 @@ local has_telescope, telescope = pcall(require, "telescope.builtin")
 local has_fzf_lua, fzf_lua = pcall(require, "fzf-lua")
 local document = require("yaml_nvim.document")
 local pair = require("yaml_nvim.pair")
+local sort = require("yaml_nvim.sort")
 
 local M = {}
 local parser_exists = false
@@ -179,6 +180,18 @@ M.remove_highlight = function()
 	M.current_highlight = nil
 end
 
+M.sort = function()
+	if not is_yaml() then
+		return
+	end
+
+	if not has_parser() then
+		return
+	end
+
+	sort.sort()
+end
+
 M.quickfix = function()
 	if not is_yaml() then
 		return false
@@ -239,6 +252,7 @@ vim.cmd("command! -nargs=? YAMLYankValue lua require('yaml_nvim').yank_value(<f-
 vim.cmd("command! -nargs=? YAMLHighlight lua require('yaml_nvim').highlight(<f-args>)")
 vim.cmd("command! YAMLRemoveHighlight lua require('yaml_nvim').remove_highlight()")
 vim.cmd("command! YAMLQuickfix lua require('yaml_nvim').quickfix()")
+vim.cmd("command! YAMLSort lua require('yaml_nvim').sort()")
 
 if has_snacks then
 	vim.cmd("command! YAMLSnacks lua require('yaml_nvim').snacks()")

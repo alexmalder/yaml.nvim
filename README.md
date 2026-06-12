@@ -16,6 +16,7 @@ Assuming `yaml = require("yaml_nvim")` for the Lua API:
 | `:YAMLSnacks` | `yaml.snacks()` | Full path key/value fuzzy finder via [Snacks](https://github.com/folke/snacks.nvim) **if installed** |
 | `:YAMLTelescope` | `yaml.telescope()`  | Full path key/value fuzzy finder via [Telescope](https://github.com/nvim-telescope/telescope.nvim) **if installed** |
 | `:YAMLFzfLua` | `yaml.fzf_lua()`  | Full path key/value fuzzy finder via [fzf-lua](https://github.com/ibhagwan/fzf-lua) **if installed** |
+| `:YAMLSort` | `yaml.sort()` | Sorts YAML keys alphabetically within the mapping under the cursor, recursing into nested mappings |
 
 ![Example GIF](doc/demo.gif)
 
@@ -64,6 +65,10 @@ vim.pack.add({
 }
 ```
 
+<details>
+
+<summary>With packer.nvim or vim-plug</summary>
+
 ### With [`packer.nvim`](https://github.com/wbthomason/packer.nvim):
 
 ```lua
@@ -86,6 +91,8 @@ Plug 'nvim-telescope/telescope.nvim' " optional
 Plug 'ibhagwan/fzf-lua' " optional
 Plug 'https://tangled.org/cuducos.me/yaml.nvim'
 ```
+
+</details>
 
 ### No YAML parser?
 
